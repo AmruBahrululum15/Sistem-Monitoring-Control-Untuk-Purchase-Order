@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "(?i)^(\.|.*\.(sql|log|ini|lock|md)$|hash_password\.php$|backup.*\.php$)">
+    Require all denied
+</FilesMatch>

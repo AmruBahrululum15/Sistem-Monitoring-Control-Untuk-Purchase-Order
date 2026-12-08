@@ -1,0 +1,45 @@
+body.admin-page{background:var(--bg)}
+.admin-header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px max(20px,calc((100% - 1320px)/2));border-bottom:1px solid var(--line);background:white}
+.admin-header .app-brand{margin:0}
+.admin-header nav,.pagination{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.admin-main{max-width:1360px;margin:auto;padding:28px 20px}
+.admin-main h1{margin-bottom:22px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.metrics>div,.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:16px}
+.metrics span,dt{color:var(--muted);font-size:13px}
+.metrics strong{display:block;margin-top:7px;font-size:24px}
+.panel{margin-bottom:16px}
+.panel-heading,.filters,.management{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.panel-heading{justify-content:space-between}
+.panel h2,.panel h3{margin:0}
+.panel h3{margin-top:20px;margin-bottom:12px}
+.filters{align-items:flex-end;margin-bottom:14px}
+.filters .field{margin:0;flex:1;min-width:150px}
+.filters .primary{width:auto}
+.management{align-items:flex-start}
+.management form{min-width:min(100%,240px)}
+.management label.checkbox{display:flex}
+.management .status-actions{display:grid;gap:8px}
+.account-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.account-detail dd{margin:5px 0 0;overflow-wrap:anywhere}
+.table-scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+th,td{padding:12px;border-bottom:1px solid var(--line)}
+th{background:var(--bg);white-space:nowrap}
+td:last-child{min-width:110px}
+.status{display:inline-block;border-radius:10px;background:#f1f5f9;padding:4px 8px;white-space:nowrap}
+.status.pending{background:#fffbeb;color:#92400e}
+.status.active{background:#f0fdf4;color:#166534}
+.status.rejected,.status.suspended{background:#fef2f2;color:#991b1b}
+.pagination{margin-top:16px}
+@media(max-width:690px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-header{padding-inline:16px}.admin-main{padding:20px 14px}}
+
+
+.admin-toast{position:fixed;z-index:2;top:16px;right:16px;max-width:calc(100% - 32px);animation:enter 220ms ease-out both}
+.admin-toast .notice{box-shadow:0 4px 16px #0f172a14}
+
+.password-settings{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+.password-settings summary{cursor:pointer;color:#1d4ed8;font-weight:650}
+.password-settings p{color:var(--muted);font-size:13px;margin:8px 0 12px}
+.password-settings form{max-width:370px}
+.password-settings .primary{width:100%}

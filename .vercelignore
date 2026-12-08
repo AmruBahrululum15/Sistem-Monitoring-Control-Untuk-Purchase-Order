@@ -1,0 +1,23 @@
+.env
+.env.*
+.git/
+vendor/
+node_modules/
+.vercel/
+*.log
+*.sql
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+*.backup
+backups/
+backup*.php
+PO Masuk/
+uploads/
+uploads_konfirmasi_pengiriman/
+storage/
+*.pem
+*.key
+*.p12
+*.pfx
