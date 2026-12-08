@@ -41,54 +41,8 @@ require 'cek.php';
             Tambah Barang
         </button>
     </div>
-    <?php
-   // Mulai session dan output buffering
-
-  ob_start();
-    ?>
-     <div class="d-flex">
-        <!-- Tombol Upload Dokumen -->
-
-        <form action="" method="POST" enctype="multipart/form-data" class="me-2">
-            <input type="file" name="NamaFile" class="form-control form-control-sm" style="display: inline-block; width: auto;">
-            <input type="submit" name="proses" value="Upload" class="btn btn-secondary btn-sm">
-        </form>
-        <?php
-  $conn = auth_db(false);
-
-  if (isset($_POST['proses'])) {
-
-    $direktori = "PO Masuk/";
-    $file_name = $_FILES['NamaFile']['name'];
-
-    // Cek apakah file berhasil diunggah
-    if (move_uploaded_file($_FILES['NamaFile']['tmp_name'], $direktori . $file_name)) {
-        // Simpan pesan keberhasilan di session
-        $_SESSION['pesan'] = "File berhasil diunggah.";
-
-        // Masukkan data ke dalam database
-        $upload = mysqli_query($conn, "INSERT INTO upload (namafile) VALUES ('$file_name')");
-        if ($upload) {
-            // Jika sukses, redirect dan tampilkan pesan
-            header("Location: " . $_SERVER['PHP_SELF']);
-            exit(); // Hentikan eksekusi script setelah redirect
-        } else {
-            echo "Kesalahan saat mengunggah ke database: " . mysqli_error($conn);
-        }
-    } else {
-        echo "Gagal mengunggah file.";
-    }
-}
-
-// Tampilkan pesan jika ada
-if (isset($_SESSION['pesan'])) {
-    echo "<b>" . $_SESSION['pesan'] . "</b>";
-    unset($_SESSION['pesan']); // Hapus pesan setelah ditampilkan
- }
-
-// Kirim output buffer ke browser
- ob_end_flush();
- ?>
+    <div class="d-flex">
+        <a href="upload.php" class="btn btn-secondary btn-sm">Upload Dokumen</a>
         <!-- Tombol Export Data -->
         <a href="export.php" class="btn btn-info btn-sm">Export Data</a>
     </div>

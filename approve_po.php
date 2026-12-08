@@ -93,7 +93,7 @@ if (!$po_result) {
                             <tbody>
                                 <?php while ($po = mysqli_fetch_assoc($po_result)): ?>
                                     <tr>
-                                        <td><a href="uploads/<?= htmlspecialchars($po['file_name']) ?>" target="_blank"><?= htmlspecialchars($po['file_name']) ?></a></td>
+                                        <td><a href="download_document.php?scope=po&amp;id=<?= (int) $po['id'] ?>" target="_blank"><?= htmlspecialchars($po['file_name']) ?></a></td>
                                         <td><?= htmlspecialchars($po['uploaded_by']) ?></td>
                                         <td><?= htmlspecialchars($po['status']) ?></td>
                                         <td>

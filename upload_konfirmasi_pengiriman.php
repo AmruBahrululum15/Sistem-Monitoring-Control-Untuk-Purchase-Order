@@ -1,25 +1,27 @@
 <?php require_once __DIR__ . '/auth/guard.php'; ?>
 <?php    
 require 'koneksi.php';
+require_once __DIR__ . '/auth/documents.php';
+if (!document_can_access_shipping()) {
+    http_response_code(403);
+    exit('Access denied.');
+}
 if (session_status() !== PHP_SESSION_ACTIVE) { session_start(); }
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+if (auth_post()) {
     if (isset($_POST['upload_file'])) {
-        $nama_file = $_FILES['file_konfirmasi']['name'];
-        $tmp_file = $_FILES['file_konfirmasi']['tmp_name'];
-        $folder = 'uploads_konfirmasi_pengiriman/';
-        $nama_baru = uniqid() . '_' . $nama_file;
-        $path = $folder . $nama_baru;
-
-        if (move_uploaded_file($tmp_file, $path)) {
-            $mysqli->query("INSERT INTO konfirmasi_pengiriman (nama_file, status) VALUES ('$nama_baru', 'Pending')");
-            $_SESSION['success'] = "File berhasil diupload.";
-        } else {
-            $_SESSION['error'] = "Gagal upload file.";
+        try {
+            document_record('shipping', 'file_konfirmasi');
+            $_SESSION['success'] = 'Dokumen berhasil diunggah.';
+        } catch (DomainException $exception) {
+            $_SESSION['error'] = $exception->getMessage();
         }
+        auth_redirect('upload_konfirmasi_pengiriman.php');
+    }
 
-        header("Location: " . $_SERVER['PHP_SELF']);
-        exit;
+    if (!in_array($_SESSION['role'], ['ppic','admin'], true)) {
+        http_response_code(403);
+        exit('Access denied.');
     }
 
     if (isset($_POST['approve_id'])) {
@@ -33,8 +35,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
     if (isset($_POST['reject_id'])) {
         $reject_id = intval($_POST['reject_id']);
-        $reason = $mysqli->real_escape_string(trim($_POST['reason']));
-        $mysqli->query("UPDATE konfirmasi_pengiriman SET status = 'Rejected', reason_rejected = '$reason' WHERE id = $reject_id");
+        $reason = trim(auth_input('reason'));
+        $mysqli->execute_query("UPDATE konfirmasi_pengiriman SET status = 'Rejected', reason_rejected = ? WHERE id = ?", [$reason, $reject_id]);
         $_SESSION['success'] = "File telah ditolak dengan alasan.";
 
         header("Location: " . $_SERVER['PHP_SELF']);
@@ -93,10 +95,11 @@ if ($search !== '') {
                         <?php endif; ?>
 
                         <form method="POST" enctype="multipart/form-data">
+                            <input type="hidden" name="csrf" value="<?= auth_csrf() ?>">
                             <input type="hidden" name="upload_file" value="1">
                             <div class="form-group">
                                 <label for="file_konfirmasi">Pilih File</label>
-                                <input type="file" name="file_konfirmasi" class="form-control" required>
+                                <input type="file" name="file_konfirmasi" class="form-control" required accept=".pdf,.png,.jpg,.jpeg,.xlsx">
                             </div>
                             <button type="submit" class="btn btn-primary mt-3">
                                 <i class="fas fa-upload"></i> Upload
@@ -136,7 +139,7 @@ if ($search !== '') {
                                     <?php while ($po = $po_result->fetch_assoc()): ?>
                                     <tr>
                                         <td>
-                                            <a href="uploads_konfirmasi_pengiriman/<?= htmlspecialchars($po['nama_file']) ?>" target="_blank">
+                                            <a href="download_document.php?scope=shipping&amp;id=<?= (int) $po['id'] ?>" target="_blank">
                                                 <?= htmlspecialchars($po['nama_file']) ?>
                                             </a>
                                         </td>
@@ -151,11 +154,13 @@ if ($search !== '') {
                                         </td>
                                         <td><?= htmlspecialchars($po['reason_rejected'] ?? '-') ?></td>
                                         <td>
-                                            <?php if ($po['status'] == 'Pending'): ?>
-                                                <a href="hapus_konfirmasi.php?id=<?= $po['id'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus file ini?')">Delete</a>
-                                            <?php else: ?>
-                                                <a href="hapus_konfirmasi.php?id=<?= $po['id'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus file ini?')">Delete</a>
-                                            <?php endif; ?>
+                                            <?php if (in_array($_SESSION['role'], ['ppic','admin'], true)): ?>
+                                            <form method="post" action="hapus_konfirmasi.php">
+                                                <input type="hidden" name="csrf" value="<?= auth_csrf() ?>">
+                                                <input type="hidden" name="id" value="<?= (int) $po['id'] ?>">
+                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus file ini?')">Delete</button>
+                                            </form>
+                                            <?php endif ?>
                                         </td>
                                     </tr>
                                     <?php endwhile; ?>

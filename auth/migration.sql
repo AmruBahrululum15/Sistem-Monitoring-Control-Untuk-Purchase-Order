@@ -58,3 +58,15 @@ CREATE TABLE IF NOT EXISTS auth_sessions (
     INDEX auth_sessions_expiry (expires_at)
 ) ENGINE=InnoDB;
 
+
+CREATE TABLE IF NOT EXISTS private_documents (
+    scope ENUM('wip','shipping') NOT NULL,
+    record_id INT NOT NULL,
+    owner_id INT NOT NULL,
+    contents MEDIUMBLOB NOT NULL,
+    PRIMARY KEY (scope, record_id)
+) ENGINE=InnoDB;
+
+
+ALTER TABLE konfirmasi_pengiriman
+    MODIFY status ENUM('Pending','Approved','Rejected') NULL DEFAULT 'Pending';
