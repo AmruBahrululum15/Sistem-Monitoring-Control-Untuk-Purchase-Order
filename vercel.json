@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
+  "fluid": false,
   "buildCommand": "node deploy/public-assets.cjs",
   "outputDirectory": "vercel-public",
   "functions": {
