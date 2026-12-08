@@ -107,7 +107,7 @@ function auth_input(string $key, ?array $source = null): string
 
 function auth_secure(): bool
 {
-    return auth_setting('CONTROLPO_ENV') === 'production'
+    return getenv('VERCEL') === '1' || auth_setting('CONTROLPO_ENV') === 'production'
         || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
 }
 

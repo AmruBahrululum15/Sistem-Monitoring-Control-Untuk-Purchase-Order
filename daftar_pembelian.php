@@ -15,6 +15,7 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'purchasing') {
     header("Location: login.php");
     exit();
 }
+$data = $controlpo->query('SELECT no_pembelian, tanggal, supplier FROM pembelian ORDER BY id DESC');
 ?>
 <!DOCTYPE html>
 <html>
@@ -42,13 +43,13 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'purchasing') {
             <?php $no = 1; while ($row = $data->fetch_assoc()): ?>
             <tr>
                 <td><?= $no++ ?></td>
-                <td><?= $row['no_pembelian'] ?></td>
-                <td><?= $row['tanggal'] ?></td>
-                <td><?= $row['supplier'] ?></td>
+                <td><?= auth_e($row['no_pembelian']) ?></td>
+                <td><?= auth_e($row['tanggal']) ?></td>
+                <td><?= auth_e($row['supplier']) ?></td>
                 <td>
-                    <a href="detail_pembelian.php?no=<?= $row['no_pembelian'] ?>" class="btn btn-info btn-sm">Detail</a>
-                    <a href="pembelian_edit.php?no=<?= $row['no_pembelian'] ?>" class="btn btn-warning btn-sm">Edit</a>
-                    <a href="hapus_pembelian.php?no=<?= $row['no_pembelian'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Hapus data?')">Hapus</a>
+                    <a href="detail_pembelian.php?no=<?= rawurlencode($row['no_pembelian']) ?>" class="btn btn-info btn-sm">Detail</a>
+                    <a href="pembelian_edit.php?no=<?= rawurlencode($row['no_pembelian']) ?>" class="btn btn-warning btn-sm">Edit</a>
+                    <a href="hapus_pembelian.php?no=<?= rawurlencode($row['no_pembelian']) ?>" class="btn btn-danger btn-sm" onclick="return confirm('Hapus data?')">Hapus</a>
                 </td>
             </tr>
             <?php endwhile; ?>

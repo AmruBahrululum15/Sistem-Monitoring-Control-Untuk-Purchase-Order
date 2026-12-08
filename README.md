@@ -46,3 +46,11 @@ Impor schema kosong dan migrasi berhasil pada database uji MariaDB. `auth/test_f
 
 
 Composer menemukan 20 advisori pada lockfile awal. Versi Dompdf, PhpSpreadsheet, dan FPDI diperbarui di lockfile. Audit instalasi bersih berikutnya tidak menemukan advisori. Pemeriksaan ekstensi dan pembuatan contoh XLSX serta PDF berhasil dengan vendor dari lockfile baru di direktori sementara. Vendor XAMPP yang sudah terpasang dipertahankan.
+
+## Preview PHP dengan output publik terpisah
+
+Branch `fix/vercel-php-runtime` menggunakan `vercel-php@0.9.0` untuk `api/index.php`. Daftar di `deploy/routes.php` menentukan halaman PHP yang boleh dipanggil. `node deploy/public-assets.cjs` menyalin daftar aset eksplisit ke `vercel-public`, satu-satunya direktori statis untuk Vercel. Jangan atur Output Directory ke root repo. Composer tetap dikelola oleh runtime PHP.
+
+Gunakan root directory repo, Framework Preset Other, dan konfigurasi `vercel.json` dari branch preview. Pastikan database preview, URL HTTPS, koneksi TLS sesuai layanan, sesi database, dan tabel dokumen sudah tersedia. Runtime komunitas masih perlu membuktikan dukungan semua ekstensi paket, termasuk gd. Build yang gagal tidak boleh diganti dengan deployment statis dari root.
+
+Sebelum melanjutkan, batasi deployment lama yang pernah menyajikan PHP mentah lewat Vercel Deployment Protection. Jika tidak dapat diproteksi, hapus deployment yang terdampak dari dashboard sebagai pemilik proyek setelah memastikan deployment yang dipilih dan dampaknya terhadap domain. Mengunggah build baru saja tidak otomatis memproteksi semua URL deployment lama. Auto-deploy `main` tetap nonaktif sampai preview tervalidasi.

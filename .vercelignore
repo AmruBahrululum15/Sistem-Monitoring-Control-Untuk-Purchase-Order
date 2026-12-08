@@ -21,3 +21,5 @@ storage/
 *.key
 *.p12
 *.pfx
+berkas/
+vercel-public/
