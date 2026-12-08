@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 ini_set('display_errors', '0');
 
+final class AuthConfigurationException extends RuntimeException {}
+
+
 function auth_setting(string $name): string|false
 {
     $value = getenv($name);
@@ -27,13 +30,13 @@ function auth_db(bool $utc = true): mysqli
     static $connections = [];
     if (!isset($connections[$utc])) {
         if (!auth_setting('CONTROLPO_DB_USER')) {
-            throw new RuntimeException('Configure CONTROLPO_DB_USER.');
+            throw new AuthConfigurationException('Configure CONTROLPO_DB_USER.');
         }
         $production = auth_setting('CONTROLPO_ENV') === 'production' || getenv('VERCEL') === '1';
         $host = auth_setting('CONTROLPO_DB_HOST');
         $database = auth_setting('CONTROLPO_DB_NAME');
         if ($production && (!$host || !$database || in_array(strtolower($host), ['localhost', '127.0.0.1', '::1'], true))) {
-            throw new RuntimeException('Configure the remote database host and name.');
+            throw new AuthConfigurationException('Configure the remote database host and name.');
         }
 
         $db = mysqli_init();
@@ -42,7 +45,7 @@ function auth_db(bool $utc = true): mysqli
         $ca = auth_setting('CONTROLPO_DB_SSL_CA');
         if ($ca) {
             if (!is_readable($ca)) {
-                throw new RuntimeException('The database CA file is unavailable.');
+                throw new AuthConfigurationException('The database CA file is unavailable.');
             }
             $db->ssl_set(null, null, $ca, null, null);
             $db->options(MYSQLI_OPT_SSL_VERIFY_SERVER_CERT, true);
@@ -57,7 +60,7 @@ function auth_db(bool $utc = true): mysqli
             $ca ? MYSQLI_CLIENT_SSL : 0
         );
         if ($ca && empty($db->query("SHOW SESSION STATUS LIKE 'Ssl_cipher'")->fetch_row()[1])) {
-            throw new RuntimeException('The database connection did not negotiate TLS.');
+            throw new AuthConfigurationException('The database connection did not negotiate TLS.');
         }
         $db->set_charset('utf8mb4');
         if ($utc) {

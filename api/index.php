@@ -56,7 +56,20 @@ try {
     require $root . '/' . $file;
     ob_end_flush();
 } catch (Throwable $error) {
-    error_log('ControlPO runtime error on ' . $file . ' (' . $error::class . ')');
+    $diagnostic = match (true) {
+        $error instanceof AuthConfigurationException => $error->getMessage(),
+        $error instanceof mysqli_sql_exception => match ($error->getCode()) {
+            1044, 1045 => 'Database authorization failed.',
+            1049 => 'Configured database does not exist.',
+            1146 => 'A required table is missing. Check schema and auth migration.',
+            2002, 2003 => 'Cannot reach the database host and port.',
+            2026 => 'Database TLS handshake failed.',
+            2006, 2013 => 'Database connection interrupted.',
+            default => 'Database error code ' . $error->getCode() . '.',
+        },
+        default => $error::class . ' at ' . basename($error->getFile()) . ':' . $error->getLine(),
+    };
+    error_log('ControlPO runtime error on ' . $file . ': ' . $diagnostic);
     while (ob_get_level() > $initialBufferLevel) {
         ob_end_clean();
     }
