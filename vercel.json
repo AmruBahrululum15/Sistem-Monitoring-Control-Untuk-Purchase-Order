@@ -16,6 +16,10 @@
   },
   "routes": [
     {
+      "src": "^/_health/php$",
+      "dest": "/api/index.php?__controlpo_page=__health"
+    },
+    {
       "src": "^/$",
       "dest": "/api/index.php?__controlpo_page=login.php"
     },

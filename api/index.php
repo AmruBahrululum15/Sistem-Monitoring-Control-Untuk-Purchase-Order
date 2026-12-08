@@ -6,34 +6,45 @@ ini_set('display_errors', '0');
 $root = dirname(__DIR__);
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $path = is_string($path) ? $path : '';
-$routes = require $root . '/deploy/routes.php';
+$file = 'router';
+$initialBufferLevel = ob_get_level();
+
+if ($path === '/_health/php' || ($path === '/api/index.php' && ($_GET['__controlpo_page'] ?? null) === '__health')) {
+    header('Cache-Control: no-store');
+    http_response_code(204);
+    exit;
+}
 
 if (PHP_SAPI === 'cli-server' && preg_match('~^/(?:css/[a-z0-9.-]+\.css|js/[a-z0-9.-]+\.js|assets/(?:[a-z0-9/-]+\.(?:css|woff2|webp|svg))|logonamura\.png)$~iD', $path)
     && is_file(($_SERVER['DOCUMENT_ROOT'] ?? '') . $path)) {
     return false;
 }
 
-if ($path === '/' || $path === '/api/index.php') {
-    // The Vercel rewrite carries the original page separately when the runtime receives its destination URI.
-    $requested = $_GET['__controlpo_page'] ?? null;
-    if ($path === '/api/index.php' && !is_string($requested)) {
-        http_response_code(404);
-        exit('Not found.');
-    }
-    $path = is_string($requested) ? '/' . $requested : '/login.php';
-}
-unset($_GET['__controlpo_page'], $_REQUEST['__controlpo_page']);
-
-$file = $routes[$path] ?? null;
-if ($file === null) {
-    http_response_code(404);
-    header('Content-Type: text/plain; charset=UTF-8');
-    exit('Not found.');
-}
-
-$initialBufferLevel = ob_get_level();
 ob_start();
 try {
+    if ($path === '/') {
+        $path = '/login.php';
+    } elseif ($path === '/api/index.php') {
+        $requested = $_GET['__controlpo_page'] ?? null;
+        $path = is_string($requested) ? '/' . $requested : '';
+    }
+    unset($_GET['__controlpo_page'], $_REQUEST['__controlpo_page']);
+
+    $routesFile = $root . '/deploy/routes.php';
+    if (!is_file($routesFile)) {
+        throw new RuntimeException('Missing route manifest');
+    }
+    $routes = require $routesFile;
+    if (!isset($routes[$path])) {
+        http_response_code(404);
+        header('Content-Type: text/plain; charset=UTF-8');
+        exit('Not found.');
+    }
+    $file = $routes[$path];
+    if (!is_file($root . '/' . $file)) {
+        throw new RuntimeException('Missing application entry point');
+    }
+
     header('Content-Type: text/html; charset=UTF-8');
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: no-referrer');
@@ -55,6 +66,7 @@ try {
         header('Content-Type: text/plain; charset=UTF-8');
         header('Cache-Control: no-store');
         http_response_code(503);
+        header('X-ControlPO-Status: application-unavailable');
         echo 'The application is temporarily unavailable.';
     }
 }

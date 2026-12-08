@@ -1,0 +1,5 @@
+{
+  "name": "controlpo-vercel-build",
+  "private": true,
+  "engines": { "node": "22.x" }
+}
